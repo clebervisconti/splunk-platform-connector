@@ -1,0 +1,21 @@
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+
+# Local overrides and secrets: never commit these
+.env
+.env.*
+*.local.json
+*.secret
+*.pem
+*.key
+
+# Build artifacts
+dist/
+*.zip
+*.tgz
+__pycache__/

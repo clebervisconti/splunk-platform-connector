@@ -1,0 +1,39 @@
+{
+  "name": "splunk-platform",
+  "displayName": "MCP connector for Splunk platform",
+  "version": "0.1.0",
+  "description": "Unofficial connector that links your agent to the official MCP Server for Splunk platform app (Splunk Enterprise or Splunk Cloud Platform) over remote streamable HTTP. Search and inspect Splunk data with SPL. Not affiliated with or endorsed by Splunk.",
+  "author": {
+    "name": "clebervisconti"
+  },
+  "homepage": "https://github.com/clebervisconti/splunk-platform-connector",
+  "repository": "https://github.com/clebervisconti/splunk-platform-connector",
+  "license": "MIT",
+  "keywords": [
+    "splunk",
+    "splunk enterprise",
+    "splunk cloud platform",
+    "mcp",
+    "observability",
+    "spl",
+    "logs",
+    "claude-code",
+    "grok"
+  ],
+  "icon": "./assets/logo.png",
+  "userConfig": {
+    "splunk_mcp_url": {
+      "type": "string",
+      "title": "Splunk MCP Server endpoint URL",
+      "description": "Full HTTPS URL of the MCP endpoint shown in the MCP Server for Splunk platform app (Settings, then Server), for example https://splunk.example.com/en-US/splunkd/__raw/services/mcp. Must start with https:// and be reachable from your computer.",
+      "required": true
+    },
+    "splunk_mcp_token": {
+      "type": "string",
+      "title": "Splunk MCP encrypted token",
+      "description": "Encrypted MCP token created in the MCP Server for Splunk platform app (Settings, then Encrypted Tokens) for a dedicated least-privilege Splunk user. Stored in Claude Code's credential store, never in this plugin.",
+      "required": true,
+      "sensitive": true
+    }
+  }
+}

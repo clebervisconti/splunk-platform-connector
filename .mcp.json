@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "splunk-platform": {
+      "type": "http",
+      "url": "${user_config.splunk_mcp_url}",
+      "headers": {
+        "Authorization": "Bearer ${user_config.splunk_mcp_token}"
+      }
+    }
+  }
+}

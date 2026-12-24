@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "splunk-platform": {
+      "type": "http",
+      "url": "${user_config.splunk_mcp_url}",
+      "headers": {
+        "Authorization": "Bearer ${user_config.splunk_mcp_token}",
+        "CF-Access-Client-Id": "${user_config.cf_access_client_id}",
+        "CF-Access-Client-Secret": "${user_config.cf_access_client_secret}"
+      }
+    }
+  }
+}
