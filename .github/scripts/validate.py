@@ -25,9 +25,11 @@ Checks:
 4. No literal credentials: credential headers in either MCP file must be made
    of placeholders only, and no file contains a bearer token or API-key-shaped
    literal. The two formats must not mix placeholder styles.
-5. Manifest paths (logo, icon, mcpServers, skills) exist; skills have
-   frontmatter.
+5. Manifest paths (logo, icon, mcpServers, skills) exist; every
+   skills/*/SKILL.md has frontmatter with name and description.
 6. Hygiene: no publisher placeholder, home paths or email addresses.
+7. README.md and docs/USAGE.md list the 23 live Splunk MCP tools and do not
+   list find_data_source or saia_* as available tools.
 """
 import json
 import re
@@ -267,6 +269,17 @@ for skill in files("SKILL.md"):
     if not m or not re.search(r"^name:\s*\S", m.group(1), re.M) or not re.search(r"^description:\s*\S", m.group(1), re.M):
         err(f"{rel(skill)} needs frontmatter with name and description")
 
+skill_dirs = sorted((ROOT / "skills").glob("*/SKILL.md")) if (ROOT / "skills").is_dir() else []
+if not skill_dirs:
+    err("no skills/*/SKILL.md files found")
+for skill in skill_dirs:
+    text = skill.read_text(encoding="utf-8")
+    m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+    if not m or not re.search(r"^name:\s*\S", m.group(1), re.M) or not re.search(r"^description:\s*\S", m.group(1), re.M):
+        err(f"{rel(skill)} needs frontmatter with name and description")
+    else:
+        ok(f"skill  {rel(skill)} frontmatter")
+
 # 6. Hygiene (patterns assembled so this file does not match itself) ---------
 patterns = {
     "publisher placeholder": re.compile("PUBLISHER_NAME" + "_TBD"),
@@ -285,6 +298,47 @@ for p in files("*"):
     for label, rx in patterns.items():
         for m in rx.finditer(text):
             err(f"{rel(p)}: possible {label}: {m.group(0)!r}")
+
+# 7. Tool reference ------------------------------------------------------------
+LIVE_TOOLS = [
+    "splunk_cancel_query",
+    "splunk_find_silent_alerts",
+    "splunk_get_alert_action_status",
+    "splunk_get_alert_details",
+    "splunk_get_alert_throttle",
+    "splunk_get_fired_alert_details",
+    "splunk_get_fired_alert_results",
+    "splunk_get_index_info",
+    "splunk_get_indexes",
+    "splunk_get_info",
+    "splunk_get_knowledge_objects",
+    "splunk_get_kv_store_collections",
+    "splunk_get_metadata",
+    "splunk_get_query_results",
+    "splunk_get_sourcetypes",
+    "splunk_get_user_info",
+    "splunk_get_user_list",
+    "splunk_list_active_throttles",
+    "splunk_list_alerts",
+    "splunk_list_fired_alerts",
+    "splunk_run_query",
+    "splunk_run_saved_search",
+    "splunk_submit_query",
+]
+STALE_TOOL_RE = re.compile(r"find_data_source|saia_\*")
+for doc_name in ("README.md", "docs/USAGE.md"):
+    path = ROOT / doc_name
+    if not path.is_file():
+        err(f"missing {doc_name}")
+        continue
+    text = path.read_text(encoding="utf-8")
+    if STALE_TOOL_RE.search(text):
+        err(f"{doc_name} lists find_data_source or saia_* as an available tool")
+    missing = [name for name in LIVE_TOOLS if f"`{name}`" not in text]
+    if missing:
+        err(f"{doc_name} is missing live tools: {', '.join(missing)}")
+    else:
+        ok(f"tools  {doc_name} lists {len(LIVE_TOOLS)} live tools")
 
 if errors:
     print(f"\n{len(errors)} problem(s) found.")

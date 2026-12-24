@@ -4,24 +4,24 @@
 
 This guide installs the connector in Grok Bot, Grok Build, Grok or Claude Code, or adds it to Claude.ai or Claude Desktop as a custom connector. It has not been tested inside any of these clients and is not listed in any plugin store, marketplace or connector directory; install it from this repository.
 
-| Client | Files it reads | Where you enter settings | Where secrets are kept | Bundled skill | Status |
+| Client | Files it reads | Where you enter settings | Where secrets are kept | Bundled skills | Status |
 | --- | --- | --- | --- | --- | --- |
-| Grok Bot | `.cursor-plugin/plugin.json` + `mcp.json` | Host plugin variables (`${VAR}`) | Host secret store | Yes | Configuration provided; not tested in-app |
-| Grok Build | `.cursor-plugin/plugin.json` + `mcp.json` | Host plugin variables (`${VAR}`) | Host secret store | Yes | Configuration provided; not tested in-app |
-| Grok | `.cursor-plugin/plugin.json` + `mcp.json`, where Grok offers plugins in this format | Host plugin variables (`${VAR}`) | Host secret store | Yes | Configuration provided; not tested in-app |
+| Grok Bot | `.cursor-plugin/plugin.json` + `mcp.json` when the host loads this plugin format; otherwise a custom connector by URL | Plugin variables, or custom connector URL and headers | Host secret store | Yes, if the plugin is loaded | Configuration provided; not tested in-app. Custom connector menus are documented; plugin-variable menus for this host were not verified. |
+| Grok Build | `.cursor-plugin/plugin.json` + `mcp.json` | **Plugins → Configure** (`${VAR}`) | Host secret store | Yes | Configuration provided; not tested in-app. Local plugin and Configure menus are documented. |
+| Grok | Custom connector by URL, or this plugin format if the host offers it | Connector URL and authentication | Stored by Grok with the connector | No, unless a plugin with `skills/` is loaded | Custom connector URL flow is documented; static `Authorization` header support is not confirmed. Not tested in-app. |
 | Claude Code | `.claude-plugin/plugin.json` + `.mcp.json` | Plugin configuration dialog (`userConfig`, `${user_config.KEY}`) | Sensitive options in Claude Code's credential store; other options in Claude Code settings | Yes (`skills/`) | Configuration provided; not tested in-app |
 | Claude.ai / Claude Desktop custom connector | None: you add the endpoint by URL | Custom connector form: URL and request headers | Stored by Claude with the connector | No | Expected to be possible (`Authorization` is a standard header); not tested. The optional Cloudflare Access headers are not claimed to work. |
 
-No public Grok documentation for installing plugins was verified for this release. The Grok Bot, Grok Build and Grok steps apply to any plugin host that reads the `.cursor-plugin` format; use your host's own documentation for menu names.
+Where a menu path is unverified, this guide says so. Do not treat unverified paths as confirmed UI.
 
 ## 1. Check the requirements
 
 - One of these clients:
-  - Grok Bot, Grok Build, Grok, or another host that reads plugins in the `.cursor-plugin/plugin.json` format with remote (streamable HTTP) MCP servers and plugin variables.
+  - Grok Bot, Grok Build, Grok, or another host that can load this plugin or the same MCP endpoint.
   - Claude Code with plugin support.
-  - Claude.ai or Claude Desktop on a plan that allows custom connectors (see the [custom connector limits](#4c-claudeai-and-claude-desktop-custom-connector)).
+  - Claude.ai or Claude Desktop on a plan that allows custom connectors (see the [custom connector limits](#4e-claudeai-and-claude-desktop-custom-connector)).
 - Splunk Enterprise or Splunk Cloud Platform with the **MCP Server for Splunk platform** app installed from Splunkbase and token authentication enabled.
-- An MCP endpoint reachable from the client over HTTPS with a certificate from a public CA. For Claude.ai and Claude Desktop custom connectors, plan for it to be reachable from the internet.
+- An MCP endpoint reachable from the client over HTTPS with a certificate from a public CA. For Grok, Claude.ai and Claude Desktop custom connectors, plan for it to be reachable from the internet.
 - A dedicated Splunk user with a least-privilege role, and an encrypted MCP token for that user.
 
 ## 2. Prepare credentials on the product side
@@ -30,30 +30,54 @@ These steps are the same for every client.
 
 1. Ask your Splunk administrator to install the **MCP Server for Splunk platform** app from Splunkbase and enable token authentication.
 2. Create a **dedicated Splunk user** for agent access. Give it a role that can search only the indexes the agent needs and cannot run administrative commands. Do not use an admin account.
-3. In the MCP Server app, open **Settings > Encrypted Tokens**, create a token for that user and choose the shortest practical expiry. Copy it once; it is shown only once.
+3. In the MCP Server app, open **Setting > Encrypted Tokens**, create a token for that user and choose the shortest practical expiry. Copy it once; it is shown only once. Current vendor docs use the tab name **Setting**.
 4. Copy the **MCP endpoint URL** from the MCP Server app. It is different for every deployment, for example `https://splunk.example.com/en-US/splunkd/__raw/services/mcp`.
 
 Keep the credential somewhere safe until you configure the client in step 4. Do not save it in a file inside this repository.
 
 ## 3. Add the connector to your client
 
-### 3A. Grok Bot, Grok Build and Grok
+### 3A. Grok Bot
 
-These steps apply to any plugin host that reads the `.cursor-plugin` format. The repository root is the plugin (`.cursor-plugin/plugin.json` at the root). Use whichever method your host supports, with the menu names from your host's documentation.
+The repository root is the plugin (`.cursor-plugin/plugin.json` at the root). Whether Grok Bot loads that plugin format, and which menus it uses for plugin variables, was not verified here.
 
-**Option A: from the Git repository.** If your host can add a plugin from a Git repository URL, use `https://github.com/clebervisconti/splunk-platform-connector` and confirm the plugin name `splunk-platform` and version `0.1.0`.
+**If your Grok Bot host loads this plugin format:** add the plugin from `https://github.com/clebervisconti/splunk-platform-connector` or from a local clone, using that host's own plugin method.
 
-**Option B: from a local clone.**
-
-```sh
-git clone https://github.com/clebervisconti/splunk-platform-connector.git
-```
-
-Then point the host at the cloned folder, or copy it into the host's local plugin directory, as your host's documentation describes.
+**Custom connector path (documented):** in the desktop app, open **Connect apps**, choose **Add a custom connector**, enter a Name, set Type to **Remote HTTPS**, enter the Server URL, add HTTP headers if needed, then choose **Add plugin**. Those menu names come from Grok Bot's public docs.
 
 Before enabling the plugin, review `mcp.json` and `.cursor-plugin/plugin.json`. They are short and contain no code.
 
-### 3B. Claude Code
+### 3B. Grok Build
+
+This plugin is not listed in a marketplace. Public Grok Build docs describe local plugin loading:
+
+1. Clone the repository:
+
+   ```sh
+   git clone https://github.com/clebervisconti/splunk-platform-connector.git
+   ```
+
+2. Copy the plugin folder to `~/.cursor/plugins/local/`.
+3. Restart Grok Build, or run **Developer: Reload Window**.
+4. Open **Customize** and confirm the plugin components, including the `splunk-platform` MCP server and the skills.
+
+On Enterprise, local plugin imports must be allowed. The Grok Build Terminal UI loads local plugins from `.grok/plugins/`; that path is documented for the Terminal UI.
+
+Before enabling the plugin, review `mcp.json` and `.cursor-plugin/plugin.json`. They are short and contain no code.
+
+### 3C. Grok
+
+Public Grok docs describe custom MCP connectors:
+
+1. Go to grok.com/connectors.
+2. Click **New Connector**, then select **Custom**.
+3. Enter the MCP server URL and complete any required authentication.
+
+Whether that form can send a static `Authorization: Bearer` header is not confirmed. If authentication cannot be completed, use Grok Build, Grok Bot or Claude Code.
+
+If Grok offers plugins in the `.cursor-plugin` format, you can also add this repository with that host's plugin method. That plugin path was not verified here.
+
+### 3D. Claude Code
 
 **Option A: from the Git repository.**
 
@@ -74,15 +98,24 @@ Optional check: `claude plugin validate ./splunk-platform-connector`.
 
 Before enabling the plugin, review `.claude-plugin/plugin.json` and `.mcp.json`. They are short and contain no code.
 
-### 3C. Claude.ai and Claude Desktop (custom connector)
+### 3E. Claude.ai and Claude Desktop (custom connector)
 
-Claude.ai and Claude Desktop do not install this repository. You add the MCP endpoint as a custom connector by URL in Claude's connector settings, as described in Anthropic's [custom connector help article](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp), which also lists the plans that allow custom connectors. Then enter the values in [4C](#4c-claudeai-and-claude-desktop-custom-connector). Read the header limits there before you start.
+Claude.ai and Claude Desktop do not install this repository. You add the MCP endpoint as a custom connector by URL in Claude's connector settings, as described in Anthropic's [custom connector help article](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp), which also lists the plans that allow custom connectors. Then enter the values in [4E](#4e-claudeai-and-claude-desktop-custom-connector). Read the header limits there before you start.
 
 ## 4. Configure
 
-### 4A. Grok Bot, Grok Build and Grok variables
+### 4A. Grok Bot settings
 
-Open the plugin settings in the host and enter:
+If the plugin is loaded, enter the same two values as Grok Build. If you added a custom connector, enter the MCP URL and the `Authorization` header `Bearer <encrypted MCP token>` if the form offers HTTP headers.
+
+| Variable | Required | Secret | Description |
+| --- | --- | --- | --- |
+| `SPLUNK_MCP_URL` | Yes | No | Full HTTPS URL of the MCP endpoint shown in the MCP Server app, for example `https://splunk.example.com/en-US/splunkd/__raw/services/mcp`. |
+| `SPLUNK_MCP_TOKEN` | Yes | Yes | Encrypted MCP token created in the MCP Server app for a dedicated least-privilege Splunk user. |
+
+### 4B. Grok Build variables
+
+Open **Plugins → Configure** and enter:
 
 | Variable | Required | Secret | Description |
 | --- | --- | --- | --- |
@@ -91,7 +124,11 @@ Open the plugin settings in the host and enter:
 
 The host stores the values and substitutes them into the `${VAR}` placeholders in `mcp.json` at connection time.
 
-### 4B. Claude Code options
+### 4C. Grok settings
+
+If Grok loads this plugin, use the same two variables as Grok Build. If you added a custom connector, enter the MCP URL and complete the authentication the form requests. Static `Authorization` header support on that form is not confirmed.
+
+### 4D. Claude Code options
 
 Claude Code reads `.claude-plugin/plugin.json` and asks for these `userConfig` options when you enable the plugin. Options marked sensitive are masked when you type them and are stored in Claude Code's credential store; the other options are stored in Claude Code's settings. Nothing is written to this repository.
 
@@ -118,9 +155,9 @@ Claude Code substitutes them into the `${user_config.KEY}` placeholders in `.mcp
 
 Keep `"type": "http"`: Claude Code skips a server entry that has a `url` but no `type`. To change the values later, use the `/plugin` command to manage the plugin and its configuration, then restart Claude Code.
 
-### 4C. Claude.ai and Claude Desktop custom connector
+### 4E. Claude.ai and Claude Desktop custom connector
 
-Claude.ai and Claude Desktop do not read the plugin files and do not load the bundled skill. Instead, you add the MCP endpoint yourself as a **custom connector by URL**, and send the credential as a static request header. Standard header names such as `Authorization`, `x-api-key` and `x-auth-token` work in custom connectors; other header names may need approval from Anthropic.
+Claude.ai and Claude Desktop do not read the plugin files and do not load the bundled skills. Instead, you add the MCP endpoint yourself as a **custom connector by URL**, and send the credential as a static request header. Standard header names such as `Authorization`, `x-api-key` and `x-auth-token` work in custom connectors; other header names may need approval from Anthropic.
 
 | Field | Value |
 | --- | --- |
@@ -135,7 +172,7 @@ If the endpoint sits behind Cloudflare Access, the service token headers `CF-Acc
 
 If the Splunk web tier sits behind Cloudflare Access and you use an Access **service token**, add the two Access headers. Scope the Access policy to the service token and to the MCP path only.
 
-**Grok Bot, Grok Build and Grok** (`examples/mcp.cloudflare-access.json`):
+**Grok Bot, Grok Build and Grok plugin hosts** (`examples/mcp.cloudflare-access.json`):
 
 1. Copy `examples/mcp.cloudflare-access.json` over `mcp.json`.
 2. Add these two properties to `variables.properties` in `.cursor-plugin/plugin.json` (and, if you want them enforced, to `variables.required`):
@@ -166,18 +203,47 @@ These headers are not in the default `mcp.json` or `.mcp.json` because most depl
 ## 5. Verify
 
 1. Reload the connector:
-   - Grok hosts: reload the plugin or restart the host.
+   - Grok Bot: reload or reconnect the plugin or custom connector.
+   - Grok Build: restart Grok Build or run **Developer: Reload Window**, then confirm the server in **Customize**.
+   - Grok: start a new chat with the custom connector enabled.
    - Claude Code: restart Claude Code, then run `/mcp` and check that the `splunk-platform` server is connected.
    - Claude.ai / Claude Desktop: start a new chat and enable the custom connector for it.
-2. Check that the client lists the tools from the `splunk-platform` server (see [Tools exposed](../README.md#tools-exposed)).
+2. Check that the client lists the tools from the `splunk-platform` server (see [Tools exposed](../README.md#tools-exposed)). Other versions or apps may expose more tools; use the tool list the server returns.
 3. Ask a harmless read-only question, for example: *"List the Splunk indexes I can access and how much data each one received in the last 24 hours."*
 4. If the client shows a tool-approval prompt, check the tool name and arguments before approving.
 
-If something fails, see [Troubleshooting](../README.md#troubleshooting).
+If something fails, see [Troubleshooting](#troubleshooting).
+
+## Troubleshooting
+
+**All clients: HTTP 401 or 403 from the endpoint**  
+The token is wrong, expired or deactivated, or the user lacks the role the app requires. Create a new encrypted token in the MCP Server app and update it in the client.
+
+**All clients: connection refused, timeout or TLS error**  
+The endpoint must be reachable from the client over HTTPS with a certificate from a public CA. Check DNS, firewall rules and the certificate chain. Do not work around this by disabling TLS verification.
+
+**Grok Bot**  
+If the plugin is loaded, confirm both variables are filled in. If you used **Connect apps** → **Add a custom connector**, confirm the Remote HTTPS URL and headers. Plugin-install menus for Grok Bot were not verified here.
+
+**Grok Build**  
+Open **Plugins → Configure** and confirm `SPLUNK_MCP_URL` and `SPLUNK_MCP_TOKEN`. If you installed from a clone, confirm the folder is under `~/.cursor/plugins/local/` and reload the window. On Enterprise, local plugin imports must be allowed.
+
+**Grok**  
+Confirm the MCP URL is publicly reachable. Public docs describe **New Connector** → **Custom** and completing authentication; they do not confirm a static `Authorization` header. If authentication fails, use Grok Build, Grok Bot or Claude Code.
+
+**Claude Code**  
+Run `/mcp` and check `splunk-platform`. Run `/plugin` and confirm both options are filled in. Keep `"type": "http"` in `.mcp.json`. Restart Claude Code after changing options.
+
+**Claude.ai / Claude Desktop**  
+The endpoint must be reachable from the internet. Standard header names such as `Authorization` work; custom header names such as the Cloudflare Access headers are not confirmed for Claude custom connectors.
+
+More cases: [README troubleshooting](../README.md#troubleshooting).
 
 ## Update
 
-- **Grok hosts:** pull the latest version (or update it in the host).
+- **Grok Bot:** update the plugin or custom connector with the host's own method.
+- **Grok Build:** replace the local plugin folder, or pull the latest version, then reload.
+- **Grok:** nothing to update in a custom connector, but re-check its tools.
 - **Claude Code:** update the plugin with the `/plugin` command, or `git pull` in a local clone.
 - **Claude.ai / Claude Desktop:** nothing to update in the connector, but re-check its tools.
 
@@ -185,5 +251,5 @@ Review [CHANGELOG.md](../CHANGELOG.md) after every update. Re-check the tool lis
 
 ## Uninstall
 
-1. Remove or disable the connector in each client: the plugin in a Grok host, the plugin in Claude Code (`/plugin`), or the custom connector in Claude's connector settings.
+1. Remove or disable the connector in each client: the plugin or custom connector in Grok Bot, the plugin in Grok Build, the custom connector in Grok, the plugin in Claude Code (`/plugin`), or the custom connector in Claude's connector settings.
 2. Revoke or delete the credential you created for it on the product side.
