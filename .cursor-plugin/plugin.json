@@ -26,13 +26,12 @@
       "SPLUNK_MCP_URL": {
         "type": "string",
         "title": "Splunk MCP Server endpoint URL",
-        "description": "Full HTTPS URL of the MCP endpoint shown in the MCP Server for Splunk platform app (Settings, then Server). Every deployment has its own host, for example https://splunk.example.com/en-US/splunkd/__raw/services/mcp. Must start with https:// and be reachable from the internet.",
-        "pattern": "^https://"
+        "description": "Full HTTPS URL of the MCP endpoint shown in the MCP Server for Splunk platform app (Setting, then Server). Every deployment has its own host, for example https://splunk.example.com/en-US/splunkd/__raw/services/mcp. Must start with https://. Local and self-hosted clients only need the endpoint to be reachable from the client. Cloud-hosted clients need it reachable from the internet."
       },
       "SPLUNK_MCP_TOKEN": {
         "type": "string",
         "title": "Splunk MCP encrypted token",
-        "description": "Encrypted MCP token created in the MCP Server for Splunk platform app (Settings, then Encrypted Tokens) for a dedicated least-privilege Splunk user. Stored by the host, never in this plugin."
+        "description": "Encrypted MCP token created in the MCP Server for Splunk platform app (Setting, then Encrypted Tokens) for a dedicated least-privilege Splunk user. Stored by the host, never in this plugin."
       }
     },
     "required": [

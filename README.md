@@ -21,6 +21,7 @@ Unofficial, configuration-only plugin that connects Grok Bot, Grok Build, Grok a
 - [Security notes](#security-notes)
 - [Troubleshooting](#troubleshooting)
 - [Project status](#project-status)
+- [Privacy](#privacy)
 - [License](#license)
 - [Trademarks and affiliation](#trademarks-and-affiliation)
 
@@ -101,9 +102,9 @@ Claude.ai and Claude Desktop skip steps 2 and 3: you add the endpoint as a custo
 | `examples/mcp.cloudflare-access.json` | Optional `mcp.json` variant (Grok format) for endpoints behind Cloudflare Access service tokens. |
 | `examples/claude.mcp.cloudflare-access.json` | Optional `.mcp.json` variant (Claude Code) for endpoints behind Cloudflare Access service tokens. |
 | `docs/` | Architecture diagram (SVG and PNG), install and usage guides. |
-| `.github/workflows/validate.yml` | CI: JSON parsing, `${VAR}` and `${user_config.KEY}` declaration checks, sensitive-option and literal-credential checks, skill frontmatter, live tool-reference checks, hygiene check and gitleaks secret scan. |
-| `docs/REVIEW-grok-build.md` | Review of the Claude Code baseline on `main`, with findings and what this continuation changed. |
-| `LICENSE` | MIT, covering the plugin configuration and documentation only. |
+| `.github/workflows/validate.yml` | CI: JSON parsing, `${VAR}` and `${user_config.KEY}` declaration checks, sensitive-option and literal-credential checks, YAML skill frontmatter, live tool-reference checks, hygiene check and gitleaks secret scan. |
+| `LICENSE` | MIT license for the plugin configuration and documentation. |
+| `NOTICE` | Scope note: the MIT license grants no rights to third-party software, services, names or trademarks. |
 
 ## Requirements
 
@@ -112,7 +113,7 @@ Claude.ai and Claude Desktop skip steps 2 and 3: you add the endpoint as a custo
   - Claude Code with plugin support.
   - Claude.ai or Claude Desktop on a plan that allows custom connectors (see the [custom connector limits](#claudeai-and-claude-desktop-custom-connector)).
 - Splunk Enterprise or Splunk Cloud Platform with the **MCP Server for Splunk platform** app installed from Splunkbase and token authentication enabled.
-- An MCP endpoint reachable from the client over HTTPS with a certificate from a public CA. For Claude.ai and Claude Desktop custom connectors, plan for it to be reachable from the internet.
+- An MCP endpoint reachable from the client over HTTPS with a certificate from a public CA. Local and self-hosted clients only need the endpoint to be reachable from that client. Cloud-hosted clients (Claude.ai, Claude Desktop custom connectors, and Grok custom connectors) need the endpoint reachable from the internet.
 - A dedicated Splunk user with a least-privilege role, and an encrypted MCP token for that user.
 
 ## Install
@@ -296,7 +297,7 @@ More examples, per-client notes and tips: [docs/USAGE.md](docs/USAGE.md).
 
 ## Skills
 
-Both plugin formats load every skill in `skills/`. Claude.ai, Claude Desktop and other custom-connector routes do not load them; paste the relevant skill text into project instructions if you need the same guidance there.
+Both plugin formats load every skill in `skills/`. Claude.ai, Claude Desktop and other custom-connector routes do not load them; paste the relevant skill text into project instructions if you need the same guidance there. The safety skill is the shared source for the SPL allowlist, saved-search inspection, pagination stop rules, HTTP 429 back-off, and untrusted-output rules.
 
 | Skill | When to use |
 | --- | --- |
@@ -307,7 +308,7 @@ Both plugin formats load every skill in `skills/`. Claude.ai, Claude Desktop and
 
 ## Tools exposed
 
-These 23 tools are the set exposed by a live MCP Server for Splunk platform on Splunk Enterprise 10.6. The tools come from the Splunk app, not from this plugin, and the administrator controls which are enabled. Other versions or apps may expose more tools; the agent should use the tool list the server returns.
+These 23 tools are the set recorded from a live MCP Server for Splunk platform on Splunk Enterprise 10.6, then cross-checked against the vendor MCP Server 2.2 tool documentation. The list is a snapshot of that Enterprise 10.6 deployment, not a guarantee for every Splunk version, MCP app version, or extra app. The tools come from the Splunk app, not from this plugin, and the administrator controls which are enabled. Other versions or apps may expose more tools; the agent should use the tool list the server returns.
 
 Access labels: **Read** inspects configuration or metadata, **Query** runs or retrieves a search, **Action** changes server-side search state.
 
@@ -370,7 +371,7 @@ Use `splunk_run_query` for short searches. Use `splunk_submit_query` then `splun
 
 - **Token user:** a dedicated role with `search` on the needed indexes only (`srchIndexesAllowed`), no `admin_all_objects`, no `edit_*` capabilities, and a search quota.
 - **Tools (administrator):** in the MCP Server app under **Setting > Tools**, disable tools the agent does not need, for example `splunk_get_user_list`. Disable `splunk_cancel_query` if async search is unused.
-- **Commands (administrator):** under **Setting > Commands**, keep the allowed SPL command list minimal and exclude commands that write or send data (`outputlookup`, `collect`, `delete`, `sendemail`, `script`, `outputcsv` and similar).
+- **Commands (administrator):** under **Setting > Commands**, keep the allowed SPL command list minimal and exclude commands that write, collect, send, or run external actions (`outputlookup`, `collect`, `mcollect`, `meventcollect`, `tscollect`, `delete`, `sendemail`, `sendalert`, `script`, `runshellscript`, `outputcsv`, `map`, `rest`, `dbxquery` and similar).
 - **Token lifetime:** choose the shortest practical expiry, rotate on expiry, and deactivate a token at once if it may have leaked. Administrators can invalidate all MCP tokens by rotating the app encryption key (this affects every user).
 - **One token per client:** consider a separate token for each client you connect (Grok host, Claude Code, Claude custom connector), so you can revoke one without affecting the others.
 
@@ -393,7 +394,7 @@ Use `splunk_run_query` for short searches. Use `splunk_submit_query` then `splun
 The token is wrong, expired or deactivated, or the user lacks the role the app requires. Create a new encrypted token in the MCP Server app and update it in the client (`SPLUNK_MCP_TOKEN`, `splunk_mcp_token`, or the custom connector header).
 
 **Connection refused, timeout or TLS error**  
-The endpoint must be reachable from the client over the internet with a certificate from a public CA. Check DNS, firewall rules and the certificate chain. Do not work around this by disabling TLS verification.
+The endpoint must be reachable from the client over HTTPS with a certificate from a public CA. Local and self-hosted clients only need client reachability. Cloud-hosted clients need the endpoint reachable from the internet. Check DNS, firewall rules and the certificate chain. Do not work around this by disabling TLS verification.
 
 **A search fails with a guardrail error**  
 The administrator sets timeout and row limits under **Setting > Server**. Name an index, narrow the time range and aggregate with `stats` or end with `head`. For a long search, use `splunk_submit_query` and `splunk_get_query_results` if those tools are enabled.
@@ -448,9 +449,13 @@ Client documentation:
 - [Grok Bot apps and custom connectors](https://docs.grok.com/grok-bot/computer-and-apps)
 - [Grok connectors](https://docs.grok.com/grok/connectors)
 
+## Privacy
+
+This repository stores no personal data, credentials, or telemetry. Endpoint URLs and tokens are entered in the client and stored by that client. See [SECURITY.md](SECURITY.md) for secret handling, least privilege, and how to report a vulnerability.
+
 ## License
 
-[MIT](LICENSE), covering the plugin configuration and documentation in this repository only. It grants no rights to any third-party software, service, name or trademark.
+[MIT](LICENSE), covering the plugin configuration and documentation in this repository only. See [NOTICE](NOTICE): the license grants no rights to any third-party software, service, name or trademark.
 
 ## Trademarks and affiliation
 

@@ -68,7 +68,7 @@ Alerts:
 
 ## Tools
 
-These 23 tools are the set exposed by a live MCP Server for Splunk platform on Splunk Enterprise 10.6. The tools come from the Splunk app, not from this plugin, and the Splunk administrator controls which are enabled. Other versions or apps may expose more tools; the agent should use the tool list the server returns.
+These 23 tools are the set recorded from a live MCP Server for Splunk platform on Splunk Enterprise 10.6, then cross-checked against the vendor MCP Server 2.2 tool documentation. The list is a snapshot of that Enterprise 10.6 deployment, not a guarantee for every Splunk version, MCP app version, or extra app. The tools come from the Splunk app, not from this plugin, and the Splunk administrator controls which are enabled. Other versions or apps may expose more tools; the agent should use the tool list the server returns.
 
 Access labels: **Read** inspects configuration or metadata, **Query** runs or retrieves a search, **Action** changes server-side search state.
 

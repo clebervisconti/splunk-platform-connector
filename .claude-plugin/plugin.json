@@ -9,6 +9,7 @@
   "homepage": "https://github.com/clebervisconti/splunk-platform-connector",
   "repository": "https://github.com/clebervisconti/splunk-platform-connector",
   "license": "MIT",
+  "privacyPolicyUrl": "https://github.com/clebervisconti/splunk-platform-connector/blob/main/SECURITY.md",
   "keywords": [
     "splunk",
     "splunk enterprise",
@@ -25,13 +26,13 @@
     "splunk_mcp_url": {
       "type": "string",
       "title": "Splunk MCP Server endpoint URL",
-      "description": "Full HTTPS URL of the MCP endpoint shown in the MCP Server for Splunk platform app (Settings, then Server), for example https://splunk.example.com/en-US/splunkd/__raw/services/mcp. Must start with https:// and be reachable from your computer.",
+      "description": "Full HTTPS URL of the MCP endpoint shown in the MCP Server for Splunk platform app (Setting, then Server), for example https://splunk.example.com/en-US/splunkd/__raw/services/mcp. Must start with https:// and be reachable from your computer.",
       "required": true
     },
     "splunk_mcp_token": {
       "type": "string",
       "title": "Splunk MCP encrypted token",
-      "description": "Encrypted MCP token created in the MCP Server for Splunk platform app (Settings, then Encrypted Tokens) for a dedicated least-privilege Splunk user. Stored in Claude Code's credential store, never in this plugin.",
+      "description": "Encrypted MCP token created in the MCP Server for Splunk platform app (Setting, then Encrypted Tokens) for a dedicated least-privilege Splunk user. Stored in Claude Code's credential store, never in this plugin.",
       "required": true,
       "sensitive": true
     }
