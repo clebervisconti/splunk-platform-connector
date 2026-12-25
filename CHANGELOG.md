@@ -2,6 +2,30 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `NOTICE` with the license-scope statement that previously sat under the MIT text, so GitHub can detect a clean MIT license.
+- `.github/dependabot.yml` for GitHub Actions and the validator's PyYAML pin.
+- Validator negative tests for malformed YAML, `http://` endpoints, and credentials in URL query strings or userinfo.
+- `privacyPolicyUrl` on the Claude Code manifest, pointing at `SECURITY.md`.
+
+### Changed
+
+- Skill `description` values are double-quoted, and `validate.py` parses `SKILL.md` frontmatter with `yaml.safe_load`.
+- Removed the unsupported `pattern` keyword from `.cursor-plugin/plugin.json`. The validator now allows only Grok Build's documented variable keywords.
+- Safety and investigation skills inspect saved-search SPL before running it, require explicit `app`, `earliest_time`, and `latest_time`, use an allowlist-first SPL check, and block `mcollect`, `meventcollect`, `tscollect`, `sendalert`, `runshellscript`, `map`, `rest`, and `dbxquery`.
+- Skills now include pagination stop rules and an HTTP 429 "back off, do not retry in a loop" guardrail.
+- Validator enforces `https://` endpoints, rejects credentials in URLs, and checks for private IPs, local paths, and personal emails.
+- CI pins `actions/checkout` by commit SHA and the gitleaks image by digest, runs on `push` to `main` only, and sets `timeout-minutes` and `concurrency`.
+- Manifests use Splunk's **Setting** menu name. Internet-reachability notes apply to cloud-hosted clients only.
+- README and USAGE clarify that the 23-tool list is a snapshot from Splunk Enterprise 10.6, cross-checked against vendor MCP Server 2.2 docs.
+
+### Removed
+
+- `docs/REVIEW-grok-build.md`, which held internal review notes.
+
 ## [0.1.0] - 2026-12-24
 
 ### Added

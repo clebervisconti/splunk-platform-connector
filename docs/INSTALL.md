@@ -21,7 +21,7 @@ Where a menu path is unverified, this guide says so. Do not treat unverified pat
   - Claude Code with plugin support.
   - Claude.ai or Claude Desktop on a plan that allows custom connectors (see the [custom connector limits](#4e-claudeai-and-claude-desktop-custom-connector)).
 - Splunk Enterprise or Splunk Cloud Platform with the **MCP Server for Splunk platform** app installed from Splunkbase and token authentication enabled.
-- An MCP endpoint reachable from the client over HTTPS with a certificate from a public CA. For Grok, Claude.ai and Claude Desktop custom connectors, plan for it to be reachable from the internet.
+- An MCP endpoint reachable from the client over HTTPS with a certificate from a public CA. Local and self-hosted clients only need the endpoint to be reachable from that client. Cloud-hosted clients (Grok, Claude.ai and Claude Desktop custom connectors) need the endpoint reachable from the internet.
 - A dedicated Splunk user with a least-privilege role, and an encrypted MCP token for that user.
 
 ## 2. Prepare credentials on the product side
@@ -220,7 +220,7 @@ If something fails, see [Troubleshooting](#troubleshooting).
 The token is wrong, expired or deactivated, or the user lacks the role the app requires. Create a new encrypted token in the MCP Server app and update it in the client.
 
 **All clients: connection refused, timeout or TLS error**  
-The endpoint must be reachable from the client over HTTPS with a certificate from a public CA. Check DNS, firewall rules and the certificate chain. Do not work around this by disabling TLS verification.
+The endpoint must be reachable from the client over HTTPS with a certificate from a public CA. Local and self-hosted clients only need client reachability. Cloud-hosted clients need the endpoint reachable from the internet. Check DNS, firewall rules and the certificate chain. Do not work around this by disabling TLS verification.
 
 **Grok Bot**  
 If the plugin is loaded, confirm both variables are filled in. If you used **Connect apps** → **Add a custom connector**, confirm the Remote HTTPS URL and headers. Plugin-install menus for Grok Bot were not verified here.
